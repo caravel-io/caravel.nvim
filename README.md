@@ -7,7 +7,7 @@ Neovim support for [Caravel](https://caravel-io.github.io/caravel/) manifests (`
 - documentation when you hover over a resource, a parameter, a returned property or a fact;
 - errors for wrong types, values and property names.
 
-Caravel is in early development and not released yet.
+Caravel is in early development.
 
 ## Install
 
