@@ -14,18 +14,20 @@ Caravel is in early development and not released yet.
 You need Neovim 0.11 or newer, and on your `PATH`:
 
 - `caravel`;
-- [`luau-lsp`](https://github.com/JohnnyMorganz/luau-lsp) (`brew install luau-lsp` on a Mac).
+- [`luau-lsp`](https://github.com/JohnnyMorganz/luau-lsp). Install it from Neovim with
+  [Mason](https://github.com/mason-org/mason.nvim) (`:MasonInstall luau-lsp`), or on a Mac
+  with `brew install luau-lsp`.
+
+With Neovim's own plugin manager (0.12 or newer):
+
+```lua
+vim.pack.add({ "https://github.com/caravel-io/caravel.nvim" })
+```
 
 With [lazy.nvim](https://lazy.folke.io):
 
 ```lua
 { "caravel-io/caravel.nvim", lazy = false }
-```
-
-With Neovim 0.12 or newer and no plugin manager:
-
-```lua
-vim.pack.add({ "https://github.com/caravel-io/caravel.nvim" })
 ```
 
 There is nothing to configure. If something is missing, `:checkhealth caravel` says what.

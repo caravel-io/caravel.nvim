@@ -32,6 +32,7 @@ function M.check()
 
   if vim.fn.executable("luau-lsp") == 0 then
     health.error("`luau-lsp` is not on your PATH", {
+      "With Mason: :MasonInstall luau-lsp",
       "On a Mac: brew install luau-lsp",
       "Otherwise: https://github.com/JohnnyMorganz/luau-lsp/releases",
       "Restart Neovim afterwards",

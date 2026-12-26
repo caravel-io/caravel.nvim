@@ -10,7 +10,7 @@ vim.filetype.add({ extension = { cvl = "caravel" } })
 -- Use a Luau Tree-sitter parser for highlighting if one is installed.
 vim.treesitter.language.register("luau", "caravel")
 
-if not vim.lsp.config or vim.fn.executable("luau-lsp") == 0 then
+if not vim.lsp.config then
   return
 end
 
@@ -81,7 +81,11 @@ vim.lsp.config("caravel_luau", {
     return "luau"
   end,
   root_dir = function(bufnr, on_dir)
-    on_dir(root(bufnr))
+    -- Checked now, not at startup, as Mason may add it to the PATH after this file runs.
+    -- Without a call to on_dir the server is not started.
+    if vim.fn.executable("luau-lsp") == 1 then
+      on_dir(root(bufnr))
+    end
   end,
   handlers = {
     ["textDocument/publishDiagnostics"] = function(err, result, ctx)
