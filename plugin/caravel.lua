@@ -34,6 +34,7 @@ end
 
 -- What each project's server was started with, by root.
 local started = {}
+local with_better_hover
 
 local function export(root, name, args)
   local text = types(root, args)
@@ -67,6 +68,113 @@ local function root(bufnr)
   return vim.fs.dirname(file)
 end
 
+-- Where a parameter is being set: its name, and the resource it is for, such as "core.File".
+-- Nothing if the position is anywhere else, such as in a table that is itself a value.
+local function parameter_at(buffer, position)
+  local line = vim.api.nvim_buf_get_lines(buffer, position.line, position.line + 1, false)[1] or ""
+  local col = vim.str_byteindex(line, "utf-16", position.character, false) + 1
+  local from = col
+  while from > 1 and line:sub(from - 1, from - 1):match("[%w_]") do
+    from = from - 1
+  end
+  local name = line:sub(from):match("^([%a_][%w_]*)%s*=[^=]") or line:sub(from):match("^([%a_][%w_]*)%s*=$")
+  if not name or col >= from + #name then
+    return
+  end
+  local before = vim.api.nvim_buf_get_lines(buffer, 0, position.line, false)
+  table.insert(before, line:sub(1, from - 1))
+  local text = table.concat(before, "\n")
+
+  -- The resource of each `{` still open, or false.
+  local open = {}
+  -- The last character that is not a space or in a comment. A name in a table follows one of
+  -- `{`, `,` and `;`, unlike one in a function.
+  local last
+  local at = 1
+  while at <= #text do
+    local rest = text:match("^%-%-(%[=*%[)", at) or text:match("^(%[=*%[)", at)
+    local char = text:sub(at, at)
+    if rest then
+      local _, stop = text:find("]" .. rest:sub(2, -2) .. "]", at, true)
+      if not stop then
+        return
+      end
+      at = stop
+      last = char == "-" and last or "]"
+    elseif text:find("^%-%-", at) then
+      at = text:find("\n", at, true)
+      if not at then
+        return
+      end
+    elseif char == '"' or char == "'" or char == "`" then
+      at = at + 1
+      while at <= #text and text:sub(at, at) ~= char do
+        at = at + (text:sub(at, at) == "\\" and 2 or 1)
+      end
+      last = char
+    elseif char == "{" then
+      local head = text:sub(math.max(1, at - 200), at - 1)
+      table.insert(open, head:match("caravel%.([%w_]+%.[%w_]+)%s*%(?%s*$") or false)
+    elseif char == "}" then
+      table.remove(open)
+    end
+    if not rest and char:match("%S") and text:sub(at, at) ~= "\n" then
+      last = text:sub(at, at)
+    end
+    at = at + 1
+  end
+  if last and last:match("[{,;]") then
+    return name, open[#open] or nil
+  end
+end
+
+-- The type and comment of a resource's parameter, from the definitions.
+local function parameter_help(definitions, resource, name)
+  local prefix = resource:gsub("^core%.", ""):gsub("%.", "_")
+  local _, from = definitions:find("export type " .. prefix .. "Params = {\n", 1, true)
+  local stop = from and definitions:find("\n}\n", from, true)
+  if not stop then
+    return
+  end
+  local comment = {}
+  for line in vim.gsplit(definitions:sub(from + 1, stop - 1), "\n", { plain = true }) do
+    local text = line:match("^%s*%-%-%- ?(.*)")
+    local field, kind = line:match("^%s*([%a_][%w_]*): (.*),$")
+    if text then
+      table.insert(comment, text)
+    elseif field == name then
+      return ("```luau\n%s: %s\n```\n%s"):format(name, kind, table.concat(comment, "\n"))
+    else
+      comment = {}
+    end
+  end
+end
+
+-- luau-lsp describes the name of a parameter as a string, with its length. For a resource, it
+-- starts with a signature that says nothing which the text below it does not.
+function with_better_hover(client, dir)
+  local request = client.request
+  client.request = function(method, params, callback, ...)
+    if method == "textDocument/hover" then
+      local buffer = vim.uri_to_bufnr(params.textDocument.uri)
+      local ok, name, resource = pcall(parameter_at, buffer, params.position)
+      local help = ok and resource and parameter_help(started[dir] or "", resource, name)
+      local respond = callback
+      callback = function(err, result, ...)
+        if help then
+          result = { contents = { kind = "markdown", value = help } }
+        elseif result and type(result.contents) == "table" and result.contents.value then
+          result.contents.value =
+            result.contents.value:gsub("^```luau\nfunction caravel%.[%w_]+%.%u.-\n```\n%-+\n", "")
+        end
+        respond(err, result, ...)
+      end
+    end
+    return request(method, params, callback, ...)
+  end
+  return client
+end
+
 vim.lsp.config("caravel_luau", {
   cmd = function(dispatchers, config)
     -- Strict mode is what reports misspelled properties and wrong values. A
@@ -88,7 +196,7 @@ vim.lsp.config("caravel_luau", {
     else
       vim.notify("caravel: not found on PATH, so resources will not be completed", vim.log.levels.WARN)
     end
-    return vim.lsp.rpc.start(cmd, dispatchers, { cwd = config.root_dir })
+    return with_better_hover(vim.lsp.rpc.start(cmd, dispatchers, { cwd = config.root_dir }), dir)
   end,
   filetypes = { "caravel" },
   get_language_id = function()

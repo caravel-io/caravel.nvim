@@ -4,7 +4,7 @@ Neovim support for [Caravel](https://caravel-io.github.io/caravel/) manifests (`
 
 - highlighting;
 - completion, with a description of each parameter;
-- documentation when you hover over a resource, a returned property or a fact;
+- documentation when you hover over a resource, a parameter, a returned property or a fact;
 - errors for wrong types, values and property names.
 
 Caravel is in early development and not released yet.
@@ -43,7 +43,6 @@ For richer colours, install the `luau` Tree-sitter parser.
   to the project, to relax it.
 - The project root is the nearest `Caravel.toml`, else the highest `init.cvl`.
 - `require` is not followed: no completion for what another file returns.
-- Hovering over a parameter inside `File{ ... }` shows only its type.
 
 See `:help caravel`.
 

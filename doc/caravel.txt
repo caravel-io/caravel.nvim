@@ -42,6 +42,5 @@ To change the language server's settings, extend its configuration: >lua
 LIMITS							*caravel-limits*
 
 - `require` is not followed: no completion for what another file returns.
-- Hovering over a parameter inside `File{ ... }` shows only its type.
 
  vim:tw=78:ts=8:noet:ft=help:norl:
