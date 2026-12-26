@@ -1,0 +1,43 @@
+*caravel.txt*	Neovim support for Caravel manifests
+
+==============================================================================
+INTRODUCTION						*caravel* *caravel.nvim*
+
+Highlighting, completion, documentation and checking for Caravel manifests
+(`*.cvl`). Manifests are Luau, so most of the work is done by luau-lsp, using
+type definitions from the `caravel` you have installed.
+
+==============================================================================
+REQUIREMENTS						*caravel-requirements*
+
+- Neovim 0.11 or newer
+- `caravel` on your PATH
+- `luau-lsp` on your PATH: https://github.com/JohnnyMorganz/luau-lsp
+- Optional: the `luau` |treesitter| parser, for richer colours
+
+Run `:checkhealth caravel` to see what is missing.
+
+==============================================================================
+USE							*caravel-use*
+
+There is nothing to configure. Open a `.cvl` file and use Neovim's own LSP
+features, such as |K| to show documentation and |i_CTRL-X_CTRL-O| to complete.
+See |lsp-defaults|.
+
+Files are checked in Luau's strict mode. To relax it, put `--!nonstrict` at the
+top of a file, or a `.luaurc` in the project.
+
+The project root is the nearest directory with a `Caravel.toml`, or else the
+highest one with an `init.cvl`.
+
+To change the language server's settings, extend its configuration: >lua
+
+    vim.lsp.config("caravel_luau", { settings = { ... } })
+<
+==============================================================================
+LIMITS							*caravel-limits*
+
+- `require` is not followed: no completion for what another file returns.
+- Hovering over a parameter inside `File{ ... }` shows only its type.
+
+ vim:tw=78:ts=8:noet:ft=help:norl:
