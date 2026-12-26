@@ -16,20 +16,32 @@ end
 
 local cache = vim.fn.stdpath("cache") .. "/caravel"
 
-local function write(name, lines)
-  vim.fn.mkdir(cache, "p")
-  local path = cache .. "/" .. name
-  vim.fn.writefile(lines, path)
+local function write(path, text)
+  vim.fn.mkdir(vim.fs.dirname(path), "p")
+  vim.fn.writefile(vim.split(text, "\n"), path)
   return path
 end
 
--- Written on each start so they always match the installed version.
-local function export(name, args)
-  local result = vim.system(vim.list_extend({ "caravel", "editor", "types" }, args), { text = true }):wait()
-  if result.code ~= 0 then
+-- Run in the project, so that its modules are included. The files are written on each start,
+-- so that they always match the installed version.
+local function types(root, args)
+  local cmd = vim.list_extend({ "caravel", "editor", "types" }, args)
+  local ok, result = pcall(function()
+    return vim.system(cmd, { text = true, cwd = root }):wait()
+  end)
+  return ok and result.code == 0 and result.stdout or nil
+end
+
+-- What each project's server was started with, by root.
+local started = {}
+
+local function export(root, name, args)
+  local text = types(root, args)
+  if not text then
     return nil
   end
-  return write(name, vim.split(result.stdout, "\n"))
+  local folder = cache .. "/" .. vim.fn.sha256(root):sub(1, 16)
+  return write(folder .. "/" .. name, text), text
 end
 
 -- luau-lsp only resolves require() to .lua and .luau files. Caravel resolves it at run
@@ -59,15 +71,17 @@ vim.lsp.config("caravel_luau", {
   cmd = function(dispatchers, config)
     -- Strict mode is what reports misspelled properties and wrong values. A
     -- .luaurc in the project, or --!nonstrict in a file, overrides it.
-    local base = write("base.luaurc", { '{ "languageMode": "strict" }' })
+    local base = write(cache .. "/base.luaurc", '{ "languageMode": "strict" }')
+    local dir = config.root_dir or vim.fn.getcwd()
     local cmd = { "luau-lsp", "lsp", "--base-luaurc=" .. base }
     if vim.fn.executable("caravel") == 1 then
-      local types = export("caravel.d.luau", {})
-      if types then
-        table.insert(cmd, "--definitions=@caravel=" .. types)
+      local definitions, text = export(dir, "caravel.d.luau", {})
+      started[dir] = text
+      if definitions then
+        table.insert(cmd, "--definitions=@caravel=" .. definitions)
       end
       -- Older versions have no --docs; completion then just lacks descriptions.
-      local docs = export("caravel.docs.json", { "--docs" })
+      local docs = export(dir, "caravel.docs.json", { "--docs" })
       if docs then
         table.insert(cmd, "--docs=" .. docs)
       end
@@ -104,3 +118,46 @@ vim.lsp.config("caravel_luau", {
   },
 })
 vim.lsp.enable("caravel_luau")
+
+-- luau-lsp reads the definitions only when it starts, so start it again when a module's
+-- parameters or comments have changed, or another module was added.
+local function refresh(dir)
+  local text = types(dir, {})
+  if not text or text == started[dir] then
+    return
+  end
+  started[dir] = text
+  for _, client in ipairs(vim.lsp.get_clients({ name = "caravel_luau" })) do
+    if client.root_dir == dir then
+      local buffers = vim.tbl_keys(client.attached_buffers)
+      client:stop()
+      local function again(tries)
+        if not client:is_stopped() and tries > 0 then
+          vim.defer_fn(function()
+            again(tries - 1)
+          end, 50)
+          return
+        end
+        for _, buffer in ipairs(buffers) do
+          if vim.api.nvim_buf_is_loaded(buffer) then
+            -- As when the file was opened.
+            vim.api.nvim_exec_autocmds("FileType", { group = "nvim.lsp.enable", buffer = buffer })
+          end
+        end
+      end
+      again(100)
+    end
+  end
+end
+
+vim.api.nvim_create_autocmd("BufWritePost", {
+  group = vim.api.nvim_create_augroup("caravel", {}),
+  pattern = { "*.cvl", "Caravel.toml" },
+  callback = function(event)
+    local name = vim.fs.basename(event.file)
+    -- Only these can change the types: `VirtualHost.cvl` is a resource of a module.
+    if name == "Caravel.toml" or name:match("^%u") then
+      refresh(root(event.buf))
+    end
+  end,
+})

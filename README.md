@@ -1,6 +1,6 @@
 # caravel.nvim
 
-Neovim support for [Caravel](https://lcrownover.github.io/caravel/) manifests (`*.cvl`):
+Neovim support for [Caravel](https://caravel-io.github.io/caravel/) manifests (`*.cvl`):
 
 - highlighting;
 - completion, with a description of each parameter;
@@ -37,6 +37,8 @@ For richer colours, install the `luau` Tree-sitter parser.
 
 - Types and descriptions come from `caravel editor types`, so they match the version you
   have installed.
+- They include the modules listed in the project's `Caravel.toml`. When you save a module's
+  resource, its new parameters and comments show straight away.
 - Files are checked in Luau's strict mode. Add `--!nonstrict` to a file, or a `.luaurc`
   to the project, to relax it.
 - The project root is the nearest `Caravel.toml`, else the highest `init.cvl`.

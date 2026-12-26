@@ -31,6 +31,9 @@ top of a file, or a `.luaurc` in the project.
 The project root is the nearest directory with a `Caravel.toml`, or else the
 highest one with an `init.cvl`.
 
+The modules listed in the project's `Caravel.toml` are completed and documented
+like the rest. Saving a module's resource updates them.
+
 To change the language server's settings, extend its configuration: >lua
 
     vim.lsp.config("caravel_luau", { settings = { ... } })
