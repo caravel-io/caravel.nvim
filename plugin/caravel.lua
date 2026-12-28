@@ -10,6 +10,31 @@ vim.filetype.add({ extension = { cvl = "caravel" } })
 -- Use a Luau Tree-sitter parser for highlighting if one is installed.
 vim.treesitter.language.register("luau", "caravel")
 
+-- The icon of *.cvl files, for whichever of these two is installed. Nerd Fonts has no icon for Caravel, so it is the
+-- sailboat, `nf-md-sail_boat`. An icon that the user has set stays.
+local function icon()
+  local boat = vim.g.caravel_icon or vim.fn.nr2char(0xF0EC8)
+  local found, devicons = pcall(require, "nvim-web-devicons")
+  if found and devicons.get_icons_by_extension and not devicons.get_icons_by_extension().cvl then
+    devicons.set_icon({ cvl = { icon = boat, color = "#00a0b4", cterm_color = "37", name = "Caravel" } })
+  end
+  pcall(require, "mini.icons")
+  local mini = _G.MiniIcons
+  if mini and not mini.config.extension.cvl then
+    -- It only reads its settings in `setup`.
+    local own = { glyph = boat, hl = "MiniIconsCyan" }
+    local more = { extension = { cvl = own }, filetype = { caravel = own } }
+    mini.setup(vim.tbl_deep_extend("keep", mini.config, more))
+  end
+end
+
+-- After the user's configuration, which may set up those plugins later than this one.
+if vim.v.vim_did_enter == 1 then
+  icon()
+else
+  vim.api.nvim_create_autocmd("VimEnter", { once = true, callback = icon })
+end
+
 if not vim.lsp.config then
   return
 end

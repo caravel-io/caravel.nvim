@@ -38,6 +38,14 @@ To change the language server's settings, extend its configuration: >lua
 
     vim.lsp.config("caravel_luau", { settings = { ... } })
 <
+
+							*g:caravel_icon*
+With nvim-web-devicons or mini.icons, `*.cvl` files have the sailboat of Nerd
+Fonts as their icon. For another character, set this before Neovim has
+started: >lua
+
+    vim.g.caravel_icon = "C"
+<
 ==============================================================================
 LIMITS							*caravel-limits*
 
