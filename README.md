@@ -31,7 +31,7 @@ With [lazy.nvim](https://lazy.folke.io):
 ```
 
 There is nothing to configure. If something is missing, `:checkhealth caravel` says what.
-For richer colours, install the `luau` Tree-sitter parser.
+For richer colors, install the `luau` Tree-sitter parser.
 
 ## Good to know
 

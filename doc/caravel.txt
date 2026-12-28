@@ -14,7 +14,7 @@ REQUIREMENTS						*caravel-requirements*
 - `caravel` on your PATH
 - `luau-lsp` on your PATH: https://github.com/JohnnyMorganz/luau-lsp
   With Mason: `:MasonInstall luau-lsp`
-- Optional: the `luau` |treesitter| parser, for richer colours
+- Optional: the `luau` |treesitter| parser, for richer colors
 
 Run `:checkhealth caravel` to see what is missing.
 

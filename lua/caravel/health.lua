@@ -35,7 +35,7 @@ function M.check()
       "With Mason: :MasonInstall luau-lsp",
       "On a Mac: brew install luau-lsp",
       "Otherwise: https://github.com/JohnnyMorganz/luau-lsp/releases",
-      "Restart Neovim afterwards",
+      "Restart Neovim afterward",
     })
   else
     local _, version = run({ "luau-lsp", "--version" })
