@@ -59,7 +59,7 @@ end
 
 -- What each project's server was started with, by root.
 local started = {}
-local with_better_hover
+local with_more
 
 local function export(root, name, args)
   local text = types(root, args)
@@ -175,12 +175,35 @@ local function parameter_help(definitions, resource, name)
   end
 end
 
--- luau-lsp describes the name of a parameter as a string, with its length. For a resource, it
--- starts with a signature that says nothing which the text below it does not.
-function with_better_hover(client, dir)
+-- The number of a request that is answered here. Those of luau-lsp begin at 1.
+local answered = 1e9
+
+-- What luau-lsp does not do well, or not at all.
+-- It describes the name of a parameter as a string, with its length. For a resource, it starts with a signature that
+-- says nothing which the text below it does not. It does not format, so that is done here.
+function with_more(client, dir)
   local request = client.request
-  client.request = function(method, params, callback, ...)
-    if method == "textDocument/hover" then
+  client.request = function(method, params, callback, done, ...)
+    if method == "textDocument/formatting" then
+      answered = answered + 1
+      local id = answered
+      vim.schedule(function()
+        local lines = vim.api.nvim_buf_get_lines(vim.uri_to_bufnr(params.textDocument.uri), 0, -1, false)
+        callback(nil, require("caravel.format").edits(table.concat(lines, "\n")))
+        if done then
+          done(id)
+        end
+      end)
+      return true, id
+    elseif method == "initialize" then
+      local respond = callback
+      callback = function(err, result, ...)
+        if result and result.capabilities then
+          result.capabilities.documentFormattingProvider = true
+        end
+        respond(err, result, ...)
+      end
+    elseif method == "textDocument/hover" then
       local buffer = vim.uri_to_bufnr(params.textDocument.uri)
       local ok, name, resource = pcall(parameter_at, buffer, params.position)
       local help = ok and resource and parameter_help(started[dir] or "", resource, name)
@@ -195,7 +218,7 @@ function with_better_hover(client, dir)
         respond(err, result, ...)
       end
     end
-    return request(method, params, callback, ...)
+    return request(method, params, callback, done, ...)
   end
   return client
 end
@@ -221,7 +244,7 @@ vim.lsp.config("caravel_luau", {
     else
       vim.notify("caravel: not found on PATH, so resources will not be completed", vim.log.levels.WARN)
     end
-    return with_better_hover(vim.lsp.rpc.start(cmd, dispatchers, { cwd = config.root_dir }), dir)
+    return with_more(vim.lsp.rpc.start(cmd, dispatchers, { cwd = config.root_dir }), dir)
   end,
   filetypes = { "caravel" },
   get_language_id = function()
@@ -283,8 +306,21 @@ local function refresh(dir)
   end
 end
 
+local group = vim.api.nvim_create_augroup("caravel", {})
+
+-- Newer versions of Neovim make `gq` ask any server that formats. It should go on wrapping comments.
+vim.api.nvim_create_autocmd("LspAttach", {
+  group = group,
+  callback = function(event)
+    local client = vim.lsp.get_client_by_id(event.data.client_id)
+    if client and client.name == "caravel_luau" and vim.bo[event.buf].formatexpr:find("vim.lsp.formatexpr", 1, true) then
+      vim.bo[event.buf].formatexpr = ""
+    end
+  end,
+})
+
 vim.api.nvim_create_autocmd("BufWritePost", {
-  group = vim.api.nvim_create_augroup("caravel", {}),
+  group = group,
   pattern = { "*.cvl", "Caravel.toml" },
   callback = function(event)
     local name = vim.fs.basename(event.file)

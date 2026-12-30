@@ -34,6 +34,25 @@ highest one with an `init.cvl`.
 The modules listed in the project's `Caravel.toml` are completed and documented
 like the rest. Saving a module's resource updates them.
 
+							*caravel-format*
+|vim.lsp.buf.format()| aligns the `=` of the parameters of each resource: >lua
+
+    caravel.core.File{
+      path    = "/etc/motd",
+      content = "Welcome aboard\n",
+      mode    = "0644",
+    }
+<
+It changes nothing else, and leaves data and other tables alone. To do it each
+time a file is saved: >lua
+
+    vim.api.nvim_create_autocmd("BufWritePre", {
+      pattern = "*.cvl",
+      callback = function()
+        vim.lsp.buf.format({ name = "caravel_luau" })
+      end,
+    })
+<
 To change the language server's settings, extend its configuration: >lua
 
     vim.lsp.config("caravel_luau", { settings = { ... } })

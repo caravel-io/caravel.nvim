@@ -6,6 +6,7 @@ Neovim support for [Caravel](https://caravel-io.github.io/caravel/) manifests (`
 - completion, with a description of each parameter;
 - documentation when you hover over a resource, a parameter, a returned property or a fact;
 - errors for wrong types, values and property names;
+- formatting, which aligns the `=` of the parameters of each resource;
 - an icon for `*.cvl` files, with nvim-web-devicons or mini.icons.
 
 Caravel is in early development.
@@ -45,6 +46,8 @@ For richer colors, install the `luau` Tree-sitter parser.
 - The project root is the nearest `Caravel.toml`, else the highest `init.cvl`.
 - The icon is the sailboat of [Nerd Fonts](https://www.nerdfonts.com), as those have none for Caravel. For another
   character, set `vim.g.caravel_icon`. One that you set for `cvl` in the icon plugin itself stays.
+- `:lua vim.lsp.buf.format()` aligns the parameters of the resources in a file, and changes nothing else. Data and other tables
+  stay as they are. If your configuration formats files when you save them, it does this too.
 - `require` is not followed: no completion for what another file returns.
 
 See `:help caravel`.
