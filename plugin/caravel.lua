@@ -180,7 +180,7 @@ local answered = 1e9
 
 -- What luau-lsp does not do well, or not at all.
 -- It describes the name of a parameter as a string, with its length. For a resource, it starts with a signature that
--- says nothing which the text below it does not. It does not format, so that is done here.
+-- says nothing which the text below it does not. It does not format, so that is done here. It has no snippets for Caravel.
 function with_more(client, dir)
   local request = client.request
   client.request = function(method, params, callback, done, ...)
@@ -200,6 +200,15 @@ function with_more(client, dir)
       callback = function(err, result, ...)
         if result and result.capabilities then
           result.capabilities.documentFormattingProvider = true
+        end
+        respond(err, result, ...)
+      end
+    elseif method == "textDocument/completion" then
+      local respond = callback
+      callback = function(err, result, ...)
+        if not err then
+          local buffer = vim.uri_to_bufnr(params.textDocument.uri)
+          result = require("caravel.snippets").add(result, buffer, params.position)
         end
         respond(err, result, ...)
       end

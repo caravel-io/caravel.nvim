@@ -1,0 +1,418 @@
+{
+  "package": {
+    "prefix": "package",
+    "description": "Package: install one",
+    "body": [
+      "caravel.core.Package{",
+      "  name = \"${1:nginx}\",",
+      "}",
+      "$0"
+    ]
+  },
+  "packages": {
+    "prefix": "packages",
+    "description": "Package: install several",
+    "body": [
+      "caravel.core.Package{",
+      "  name = { \"${1:curl}\", \"${2:jq}\" },",
+      "}",
+      "$0"
+    ]
+  },
+  "file": {
+    "prefix": "file",
+    "description": "File with its content in the manifest",
+    "body": [
+      "caravel.core.File{",
+      "  path    = \"${1:/etc/motd}\",",
+      "  content = \"${2:Welcome aboard}\\\\n\",",
+      "  mode    = \"${3:0644}\",",
+      "}",
+      "$0"
+    ]
+  },
+  "filesource": {
+    "prefix": "filesource",
+    "description": "File copied from the project",
+    "body": [
+      "caravel.core.File{",
+      "  path   = \"${1:/etc/motd}\",",
+      "  source = \"${2:files/motd}\",",
+      "  mode   = \"${3:0644}\",",
+      "}",
+      "$0"
+    ]
+  },
+  "filetemplate": {
+    "prefix": "filetemplate",
+    "description": "File made from a template",
+    "body": [
+      "caravel.core.File{",
+      "  path     = \"${1:/etc/app.conf}\",",
+      "  template = \"${2:templates/app.conf.tmpl}\",",
+      "  vars     = { ${3:port} = ${4:8080} },",
+      "  mode     = \"${5:0644}\",",
+      "}",
+      "$0"
+    ]
+  },
+  "filedir": {
+    "prefix": "filedir",
+    "description": "File: a directory",
+    "body": [
+      "caravel.core.File{",
+      "  path   = \"${1:/srv/backups}\",",
+      "  ensure = \"directory\",",
+      "  owner  = \"${2:root}\",",
+      "  group  = \"${3:root}\",",
+      "  mode   = \"${4:0755}\",",
+      "}",
+      "$0"
+    ]
+  },
+  "filelink": {
+    "prefix": "filelink",
+    "description": "File: a symbolic link",
+    "body": [
+      "caravel.core.File{",
+      "  path   = \"${1:/opt/app/current}\",",
+      "  ensure = \"link\",",
+      "  target = \"${2:/opt/app/v1.2.0}\",",
+      "}",
+      "$0"
+    ]
+  },
+  "fileabsent": {
+    "prefix": "fileabsent",
+    "description": "File that must not exist",
+    "body": [
+      "caravel.core.File{",
+      "  path   = \"${1:/etc/cron.d/old-backup}\",",
+      "  ensure = \"absent\",",
+      "}",
+      "$0"
+    ]
+  },
+  "fileline": {
+    "prefix": "fileline",
+    "description": "FileLine: one line in a file that something else owns",
+    "body": [
+      "caravel.core.FileLine{",
+      "  path  = \"${1:/etc/ssh/sshd_config}\",",
+      "  line  = \"${2:PermitRootLogin no}\",",
+      "  match = \"${3:^#?PermitRootLogin}\",",
+      "}",
+      "$0"
+    ]
+  },
+  "service": {
+    "prefix": "service",
+    "description": "Service that runs, also after a reboot",
+    "body": [
+      "caravel.core.Service{",
+      "  name   = \"${1:nginx}\",",
+      "  ensure = \"running\",",
+      "  enable = true,",
+      "}",
+      "$0"
+    ]
+  },
+  "pfs": {
+    "prefix": "pfs",
+    "description": "Package, File and Service, with a restart when the file changes",
+    "body": [
+      "caravel.core.Package{",
+      "  name = \"${1:nginx}\",",
+      "}",
+      "",
+      "local conf = caravel.core.File{",
+      "  path   = \"${2:/etc/nginx/nginx.conf}\",",
+      "  source = \"${3:files/nginx.conf}\",",
+      "}",
+      "",
+      "caravel.core.Service{",
+      "  name       = \"${4:nginx}\",",
+      "  ensure     = \"running\",",
+      "  enable     = true,",
+      "  restart_if = { conf.changed },",
+      "}",
+      "$0"
+    ]
+  },
+  "pfsreload": {
+    "prefix": "pfsreload",
+    "description": "Package, File and Service, with a reload when the file changes",
+    "body": [
+      "caravel.core.Package{",
+      "  name = \"${1:nginx}\",",
+      "}",
+      "",
+      "local conf = caravel.core.File{",
+      "  path   = \"${2:/etc/nginx/nginx.conf}\",",
+      "  source = \"${3:files/nginx.conf}\",",
+      "}",
+      "",
+      "caravel.core.Service{",
+      "  name      = \"${4:nginx}\",",
+      "  ensure    = \"running\",",
+      "  enable    = true,",
+      "  reload_if = { conf.changed },",
+      "}",
+      "$0"
+    ]
+  },
+  "user": {
+    "prefix": "user",
+    "description": "User",
+    "body": [
+      "caravel.core.User{",
+      "  name    = \"${1:anne}\",",
+      "  comment = \"${2:Anne Bonny}\",",
+      "  shell   = \"${3:/bin/bash}\",",
+      "  groups  = { \"${4:adm}\" },",
+      "}",
+      "$0"
+    ]
+  },
+  "group": {
+    "prefix": "group",
+    "description": "Group",
+    "body": [
+      "caravel.core.Group{",
+      "  name = \"${1:crew}\",",
+      "}",
+      "$0"
+    ]
+  },
+  "authorizedkey": {
+    "prefix": "authorizedkey",
+    "description": "AuthorizedKey: an SSH key of a user",
+    "body": [
+      "caravel.core.AuthorizedKey{",
+      "  user = \"${1:anne}\",",
+      "  key  = \"${2:ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8g anne@laptop}\",",
+      "}",
+      "$0"
+    ]
+  },
+  "exec": {
+    "prefix": "exec",
+    "description": "Exec that runs until a file exists",
+    "body": [
+      "caravel.core.Exec{",
+      "  name    = \"${1:initialize the database}\",",
+      "  command = \"${2:initdb -D /var/lib/db}\",",
+      "  creates = \"${3:/var/lib/db/PG_VERSION}\",",
+      "}",
+      "$0"
+    ]
+  },
+  "execunless": {
+    "prefix": "execunless",
+    "description": "Exec that runs unless a command succeeds",
+    "body": [
+      "caravel.core.Exec{",
+      "  name    = \"${1:set the time zone}\",",
+      "  command = \"${2:timedatectl set-timezone UTC}\",",
+      "  unless  = \"${3:timedatectl show | grep -qx Timezone=UTC}\",",
+      "}",
+      "$0"
+    ]
+  },
+  "timer": {
+    "prefix": "timer",
+    "description": "Timer: a command on a schedule of systemd",
+    "body": [
+      "caravel.core.Timer{",
+      "  name     = \"${1:backup}\",",
+      "  command  = \"${2:/usr/local/bin/backup --all}\",",
+      "  schedule = \"${3:Mon..Fri 02:30}\",",
+      "  user     = \"${4:root}\",",
+      "}",
+      "$0"
+    ]
+  },
+  "cron": {
+    "prefix": "cron",
+    "description": "Cron: a command on a schedule of cron",
+    "body": [
+      "caravel.core.Cron{",
+      "  name     = \"${1:clean-cache}\",",
+      "  command  = \"${2:find /var/cache/app -type f -mtime +7 -delete}\",",
+      "  schedule = \"${3:0 3 * * sun}\",",
+      "  user     = \"${4:root}\",",
+      "}",
+      "$0"
+    ]
+  },
+  "mount": {
+    "prefix": "mount",
+    "description": "Mount, with its directory",
+    "body": [
+      "local dir = caravel.core.File{",
+      "  path   = \"${1:/srv/data}\",",
+      "  ensure = \"directory\",",
+      "}",
+      "",
+      "caravel.core.Mount{",
+      "  path    = dir.path,",
+      "  source  = \"${2:/dev/sdb1}\",",
+      "  type    = \"${3:ext4}\",",
+      "  options = { \"${4:noatime}\", \"${5:nofail}\" },",
+      "}",
+      "$0"
+    ]
+  },
+  "sysctl": {
+    "prefix": "sysctl",
+    "description": "Sysctl: a setting of the kernel",
+    "body": [
+      "caravel.core.Sysctl{",
+      "  name  = \"${1:net.ipv4.ip_forward}\",",
+      "  value = ${2:1},",
+      "}",
+      "$0"
+    ]
+  },
+  "gitrepo": {
+    "prefix": "gitrepo",
+    "description": "GitRepo: a checkout of a repository",
+    "body": [
+      "caravel.core.GitRepo{",
+      "  path   = \"${1:/srv/app}\",",
+      "  source = \"${2:https://github.com/example/app.git}\",",
+      "  ref    = \"${3:main}\",",
+      "  owner  = \"${4:root}\",",
+      "}",
+      "$0"
+    ]
+  },
+  "role": {
+    "prefix": "role",
+    "description": "Role: a list of profiles",
+    "body": [
+      "require(\"manifests/profile/${1:base}\")",
+      "require(\"manifests/profile/${2:web}\")",
+      "$0"
+    ]
+  },
+  "profile": {
+    "prefix": "profile",
+    "description": "Profile with its own values",
+    "body": [
+      "local cvl = caravel.core",
+      "local data = require(\"data/${1:web}\")",
+      "",
+      "cvl.Package{",
+      "  name = \"${2:nginx}\",",
+      "}",
+      "",
+      "local conf = cvl.File{",
+      "  path     = \"${3:/etc/nginx/conf.d/site.conf}\",",
+      "  template = \"${4:templates/site.conf.tmpl}\",",
+      "  vars     = { port = data.port },",
+      "}",
+      "",
+      "cvl.Service{",
+      "  name      = \"${5:nginx}\",",
+      "  ensure    = \"running\",",
+      "  enable    = true,",
+      "  reload_if = { conf.changed },",
+      "}",
+      "$0"
+    ]
+  },
+  "data": {
+    "prefix": "data",
+    "description": "Data file: values for a profile or a host",
+    "body": [
+      "return {",
+      "  ${1:port} = ${2:8080},$0",
+      "}"
+    ]
+  },
+  "hostdata": {
+    "prefix": "hostdata",
+    "description": "Values from the data file of this host",
+    "body": [
+      "local ${1:data} = require(\"data/\" .. facts.network.hostname)",
+      "$0"
+    ]
+  },
+  "foreach": {
+    "prefix": "foreach",
+    "description": "Loop over a list",
+    "body": [
+      "for _, name in ipairs({ \"${1:anne}\", \"${2:jack}\", \"${3:grace}\" }) do",
+      "  caravel.core.User{",
+      "    name = name,",
+      "  }$0",
+      "end"
+    ]
+  },
+  "ifos": {
+    "prefix": "ifos",
+    "description": "Code for each family of systems",
+    "body": [
+      "if facts.os.family == \"debian\" then",
+      "  ${1:-- Debian and Ubuntu}",
+      "elseif facts.os.family == \"redhat\" then",
+      "  ${2:-- RHEL and its relatives}",
+      "end",
+      "$0"
+    ]
+  },
+  "try": {
+    "prefix": "try",
+    "description": "caravel.try: do something when a part of the run fails",
+    "body": [
+      "caravel.try{",
+      "  run        = function()",
+      "    caravel.core.Exec{",
+      "      name    = \"${1:prepare the disk}\",",
+      "      command = \"${2:/usr/local/sbin/prepare-disk}\",",
+      "      creates = \"${3:/srv/data/ready}\",",
+      "    }",
+      "  end,",
+      "  on_failure = function(failure)",
+      "    caravel.core.File{",
+      "      path    = \"${4:/var/lib/setup-status.txt}\",",
+      "      content = failure.message,",
+      "    }",
+      "  end,",
+      "}",
+      "$0"
+    ]
+  },
+  "moduleresource": {
+    "prefix": "moduleresource",
+    "description": "Resource of a module, in a file such as modules/motd/Banner.cvl",
+    "body": [
+      "--- ${1:A greeting for whoever logs in.}",
+      "---",
+      "--- ```lua",
+      "--- caravel.${2:motd}.${3:Banner}{",
+      "---   message = \"${4:Welcome aboard}\",",
+      "--- }",
+      "--- ```",
+      "export type Params = {",
+      "  --- ${5:What it says.}",
+      "  message: string,",
+      "}",
+      "",
+      "export type Returns = {",
+      "  --- ${6:Path of the file.}",
+      "  path: string,",
+      "}",
+      "",
+      "return function(p: Params): Returns",
+      "  local file = caravel.core.File{",
+      "    path    = \"${7:/etc/motd}\",",
+      "    content = p.message .. \"\\\\n\",",
+      "  }$0",
+      "",
+      "  return { path = file.path }",
+      "end"
+    ]
+  }
+}

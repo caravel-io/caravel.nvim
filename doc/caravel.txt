@@ -66,6 +66,62 @@ started: >lua
     vim.g.caravel_icon = "C"
 <
 ==============================================================================
+SNIPPETS						*caravel-snippets*
+
+Type a prefix at the start of a line, and choose the snippet from the
+completion menu. The values in it are examples: type over each, and press
+<Tab> for the next one.
+
+They come with the completion of luau-lsp, so no snippet plugin is needed. A
+completion plugin that expands the snippets of language servers shows them
+without further setup. For Neovim's own completion, put this in your
+configuration, and press |i_CTRL-X_CTRL-O| to complete and |complete_CTRL-Y|
+to accept: >lua
+
+    vim.o.completeopt = "menuone,popup"
+    vim.api.nvim_create_autocmd("LspAttach", {
+      callback = function(event)
+        local client = vim.lsp.get_client_by_id(event.data.client_id)
+        if client and client.name == "caravel_luau" then
+          vim.lsp.completion.enable(true, client.id, event.buf)
+        end
+      end,
+    })
+<
+The prefixes: >
+
+    package         Package: install one
+    packages        Package: install several
+    file            File with its content in the manifest
+    filesource      File copied from the project
+    filetemplate    File made from a template
+    filedir         File: a directory
+    filelink        File: a symbolic link
+    fileabsent      File that must not exist
+    fileline        FileLine: one line in a file that something else owns
+    service         Service that runs, also after a reboot
+    pfs             Package, File and Service, with a restart when the file changes
+    pfsreload       Package, File and Service, with a reload when the file changes
+    user            User
+    group           Group
+    authorizedkey   AuthorizedKey: an SSH key of a user
+    exec            Exec that runs until a file exists
+    execunless      Exec that runs unless a command succeeds
+    timer           Timer: a command on a schedule of systemd
+    cron            Cron: a command on a schedule of cron
+    mount           Mount, with its directory
+    sysctl          Sysctl: a setting of the kernel
+    gitrepo         GitRepo: a checkout of a repository
+    role            Role: a list of profiles
+    profile         Profile with its own values
+    data            Data file: values for a profile or a host
+    hostdata        Values from the data file of this host
+    foreach         Loop over a list
+    ifos            Code for each family of systems
+    try             caravel.try: do something when a part of the run fails
+    moduleresource  Resource of a module, in a file such as modules/motd/Banner.cvl
+<
+==============================================================================
 LIMITS							*caravel-limits*
 
 - `require` is not followed: no completion for what another file returns.
