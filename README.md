@@ -109,7 +109,7 @@ See `:help caravel`.
 
 ## Development
 
-`snippets/caravel.json` must be the same as in [caravel-zed](https://github.com/caravel-io/caravel-zed): change it here, and copy it
+`snippets/caravel.json` must be the same as in [caravel.zed](https://github.com/lcrownover/caravel.zed): change it here, and copy it
 there. The lists of prefixes are written by hand, in both READMEs and in `doc/caravel.txt`.
 
 ```sh
