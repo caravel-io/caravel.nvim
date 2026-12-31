@@ -180,16 +180,21 @@ local answered = 1e9
 
 -- What luau-lsp does not do well, or not at all.
 -- It describes the name of a parameter as a string, with its length. For a resource, it starts with a signature that
--- says nothing which the text below it does not. It does not format, so that is done here. It has no snippets for Caravel.
+-- says nothing which the text below it does not. It does not format, so `caravel fmt` does. It has no snippets for Caravel.
 function with_more(client, dir)
   local request = client.request
   client.request = function(method, params, callback, done, ...)
     if method == "textDocument/formatting" then
       answered = answered + 1
       local id = answered
-      vim.schedule(function()
-        local lines = vim.api.nvim_buf_get_lines(vim.uri_to_bufnr(params.textDocument.uri), 0, -1, false)
-        callback(nil, require("caravel.format").edits(table.concat(lines, "\n")))
+      local buffer = vim.uri_to_bufnr(params.textDocument.uri)
+      local lines = vim.api.nvim_buf_get_lines(buffer, 0, -1, false)
+      require("caravel.format").run(table.concat(lines, "\n"), function(err, edits)
+        if err then
+          -- Neovim says nothing about it.
+          vim.notify("caravel: " .. err.message, vim.log.levels.WARN)
+        end
+        callback(err, edits)
         if done then
           done(id)
         end

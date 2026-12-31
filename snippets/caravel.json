@@ -50,7 +50,9 @@
       "caravel.core.File{",
       "  path     = \"${1:/etc/app.conf}\",",
       "  template = \"${2:templates/app.conf.tmpl}\",",
-      "  vars     = { ${3:port} = ${4:8080} },",
+      "  vars     = {",
+      "    ${3:port} = ${4:8080},",
+      "  },",
       "  mode     = \"${5:0644}\",",
       "}",
       "$0"
@@ -310,7 +312,9 @@
       "local conf = cvl.File{",
       "  path     = \"${3:/etc/nginx/conf.d/site.conf}\",",
       "  template = \"${4:templates/site.conf.tmpl}\",",
-      "  vars     = { port = data.port },",
+      "  vars     = {",
+      "    port = data.port,",
+      "  },",
       "}",
       "",
       "cvl.Service{",
@@ -411,7 +415,9 @@
       "    content = p.message .. \"\\\\n\",",
       "  }$0",
       "",
-      "  return { path = file.path }",
+      "  return {",
+      "    path = file.path,",
+      "  }",
       "end"
     ]
   }

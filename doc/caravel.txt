@@ -35,7 +35,7 @@ The modules listed in the project's `Caravel.toml` are completed and documented
 like the rest. Saving a module's resource updates them.
 
 							*caravel-format*
-|vim.lsp.buf.format()| aligns the `=` of the parameters of each resource: >lua
+|vim.lsp.buf.format()| writes a file in the style of `caravel fmt`: >lua
 
     caravel.core.File{
       path    = "/etc/motd",
@@ -43,8 +43,8 @@ like the rest. Saving a module's resource updates them.
       mode    = "0644",
     }
 <
-It changes nothing else, and leaves data and other tables alone. To do it each
-time a file is saved: >lua
+It needs Caravel 0.9.0. A file with a mistake in it stays as it is. To do it
+each time a file is saved: >lua
 
     vim.api.nvim_create_autocmd("BufWritePre", {
       pattern = "*.cvl",

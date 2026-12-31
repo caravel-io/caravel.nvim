@@ -1,7 +1,6 @@
 -- Run with `nvim -l tests/snippets.lua`.
 -- With `caravel` on the PATH, or as $CARAVEL, every snippet is also checked by `caravel validate`, with its defaults.
 vim.opt.runtimepath:prepend(".")
-local format = require("caravel.format")
 local snippets = require("caravel.snippets")
 
 local failed = 0
@@ -92,7 +91,11 @@ for _, item in ipairs(items) do
     seen[stop] = true
   end
   check(name .. " has each tab stop once", not twice, "twice: " .. tostring(twice))
-  check(name .. " is aligned", #format.edits(expanded[name]) == 0, expanded[name])
+  if vim.fn.executable(caravel) == 1 then
+    local text = vim.trim(expanded[name]) .. "\n"
+    local new = vim.system({ caravel, "fmt", "-" }, { text = true, stdin = text }):wait()
+    check(name .. " is formatted", new.code == 0 and new.stdout == text, new.stdout .. new.stderr)
+  end
 end
 
 if vim.fn.executable(caravel) == 1 then

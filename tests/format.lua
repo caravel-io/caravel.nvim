@@ -1,47 +1,40 @@
--- Run with `nvim -l tests/format.lua`.
+-- Run with `nvim -l tests/format.lua`. Needs `caravel` in PATH.
 vim.opt.runtimepath:prepend(".")
 local format = require("caravel.format")
 
+local failed = 0
+local function check(what, ok, more)
+  failed = failed + (ok and 0 or 1)
+  print((ok and "ok: " or "FAIL: ") .. what .. (ok and "" or "\n" .. tostring(more)))
+end
+
+-- What a buffer holds after formatting it, and the error if there was one.
 local function formatted(text)
   local buffer = vim.api.nvim_create_buf(false, true)
   vim.api.nvim_buf_set_lines(buffer, 0, -1, false, vim.split(text, "\n"))
-  vim.lsp.util.apply_text_edits(format.edits(text), buffer, "utf-16")
-  return table.concat(vim.api.nvim_buf_get_lines(buffer, 0, -1, false), "\n")
+  local finished, err, count
+  format.run(text, function(e, edits)
+    finished, err, count = true, e, edits and #edits
+    vim.lsp.util.apply_text_edits(edits or {}, buffer, "utf-16")
+  end)
+  vim.wait(5000, function()
+    return finished
+  end)
+  return table.concat(vim.api.nvim_buf_get_lines(buffer, 0, -1, false), "\n"), err, count
 end
 
-local failed = 0
-local function check(what, before, after)
-  for _, text in ipairs({ before, after }) do
-    local got = formatted(text)
-    if got ~= after then
-      failed = failed + 1
-      print(("FAIL: %s\n--- expected\n%s\n--- got\n%s"):format(what, after, got))
-      return
-    end
-  end
-  print("ok: " .. what)
-end
-
-check("the parameters of a resource",
-  'File{\n  path = "/é",\n  content = "a = b",\n  mode   = "0644",\n}',
-  'File{\n  path    = "/é",\n  content = "a = b",\n  mode    = "0644",\n}')
-check("a parameter that is gone leaves no space", 'File{\n  path    = "/a",\n  mode    = "0644",\n}', 'File{\n  path = "/a",\n  mode = "0644",\n}')
-check("one without spaces", 'File{\n  path="/a",\n  ensure = "absent",\n}', 'File{\n  path   ="/a",\n  ensure = "absent",\n}')
-check("each resource by itself",
-  'local c = File{\n  path = "/a",\n  on_change = Exec{\n    command = "b",\n    on_demand = true,\n  }.run,\n}\nApt{ name = "x" }',
-  'local c = File{\n  path      = "/a",\n  on_change = Exec{\n    command   = "b",\n    on_demand = true,\n  }.run,\n}\nApt{ name = "x" }')
-check("text in strings and comments stays",
-  'File({\n  path = "/a", -- x = {\n  --[[\n  b = 1,\n  ]]\n  content = [[\n{\n  a = 1,\n  abc = 2,\n]],\n})',
-  'File({\n  path    = "/a", -- x = {\n  --[[\n  b = 1,\n  ]]\n  content = [[\n{\n  a = 1,\n  abc = 2,\n]],\n})')
-for what, text in pairs({
-  ["data stays"] = 'return {\n  port = 1,\n  name = "x",\n  sites = {\n    a = 1,\n    bcd = 2,\n  },\n}',
-  ["a table in a parameter stays"] = 'File{\n  vars = {\n    a = 1,\n    bcd = 2,\n  },\n}',
-  ["code in a function stays"] = "try{\n  run = function()\n    a = 1\n    bcd = 2\n    if a == 1 then return end\n  end,\n}",
-  ["several on one line stay"] = "File{ path = 1, content = 2 }",
-  ["a loop stays"] = "for _, x in {\n  a = 1,\n  bcd = 2,\n} do end",
-  ["code that is not finished stays"] = 'File{\n  path = "/a,\n  content = 2,\n}',
-  ["nothing"] = "",
+for what, case in pairs({
+  ["parameters"] = { 'File{ path = "/é", content = "a" }', 'File{\n  path    = "/é",\n  content = "a",\n}' },
+  ["a change at the end"] = { "local a = 1\nf{}\nlocal  b = 2", "local a = 1\nf{}\nlocal b = 2" },
+  ["lines that go away"] = { "\n\nlocal a = 1\n\n\n\nlocal b = 2", "local a = 1\n\nlocal b = 2" },
+  ["an entry more"] = { "return {\n  a = 1, b = 2,\n  c = 3,\n}", "return {\n  a = 1,\n  b = 2,\n  c = 3,\n}" },
 }) do
-  check(what, text, text)
+  local got, err = formatted(case[1])
+  check(what, got == case[2] and not err, got .. vim.inspect(err))
 end
+
+local _, _, count = formatted("local a = 1\n")
+check("nothing to change", count == 0, count)
+local text, err = formatted("local = 1")
+check("a mistake", text == "local = 1" and err and err.message:find("input:1:", 1, true), vim.inspect(err))
 os.exit(failed == 0 and 0 or 1)
