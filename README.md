@@ -109,7 +109,7 @@ See `:help caravel`.
 
 ## Development
 
-`snippets/caravel.json` must be the same as in [caravel.zed](https://github.com/lcrownover/caravel.zed): change it here, and copy it
+`snippets/caravel.json` must be the same as in [caravel.zed](https://github.com/caravel-io/caravel.zed): change it here, and copy it
 there. The lists of prefixes are written by hand, in both READMEs and in `doc/caravel.txt`.
 
 ```sh
@@ -118,7 +118,7 @@ nvim -l tests/snippets.lua
 ```
 
 The second one checks each snippet with `caravel validate`, that the lists are complete, and that the file is the same in
-`../caravel-zed`, if that folder is there.
+`../caravel.zed`, if that folder is there.
 
 ## License
 

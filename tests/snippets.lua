@@ -17,13 +17,13 @@ local function read(path)
   return file and file:read("*a"), file and file:close()
 end
 
--- caravel-zed has the same file, and each README and the help page list it.
-local zed = "../caravel-zed/"
+-- caravel.zed has the same file, and each README and the help page list it.
+local zed = "../caravel.zed/"
 local text = read(snippets.file)
 if read(zed .. "extension.toml") then
-  check("caravel-zed has the same snippets", read(zed .. "snippets/caravel.json") == text, "copy snippets/caravel.json there")
+  check("caravel.zed has the same snippets", read(zed .. "snippets/caravel.json") == text, "copy snippets/caravel.json there")
 else
-  print("skipped: no caravel-zed beside this folder to compare with")
+  print("skipped: no caravel.zed beside this folder to compare with")
 end
 local items = snippets.items()
 -- In the order of the file.
