@@ -168,8 +168,8 @@
     "description": "User",
     "body": [
       "caravel.core.User{",
-      "  name    = \"${1:anne}\",",
-      "  comment = \"${2:Anne Bonny}\",",
+      "  name    = \"${1:blackbeard}\",",
+      "  comment = \"${2:Edward Teach}\",",
       "  shell   = \"${3:/bin/bash}\",",
       "  groups  = { \"${4:adm}\" },",
       "}",
@@ -191,8 +191,8 @@
     "description": "AuthorizedKey: an SSH key of a user",
     "body": [
       "caravel.core.AuthorizedKey{",
-      "  user = \"${1:anne}\",",
-      "  key  = \"${2:ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8g anne@laptop}\",",
+      "  user = \"${1:blackbeard}\",",
+      "  key  = \"${2:ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8g blackbeard@laptop}\",",
       "}",
       "$0"
     ]
@@ -347,7 +347,7 @@
     "prefix": "foreach",
     "description": "Loop over a list",
     "body": [
-      "for _, name in ipairs({ \"${1:anne}\", \"${2:jack}\", \"${3:grace}\" }) do",
+      "for _, name in ipairs({ \"${1:blackbeard}\", \"${2:calico}\", \"${3:mary}\" }) do",
       "  caravel.core.User{",
       "    name = name,",
       "  }$0",
