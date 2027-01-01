@@ -34,6 +34,14 @@ highest one with an `init.cvl`.
 The modules listed in the project's `Caravel.toml` are completed and documented
 like the rest. Saving a module's resource updates them.
 
+						*caravel-lint* *g:caravel_lint*
+Each time a file is saved, `caravel lint` runs in the background, and its
+errors appear at their lines, also in other files of the project. They stay
+there until the next time a file is saved. |vim.diagnostic.setqflist()| lists
+all of them. To turn this off: >lua
+
+    vim.g.caravel_lint = false
+<
 							*caravel-format*
 |vim.lsp.buf.format()| writes a file in the style of `caravel fmt`: >lua
 

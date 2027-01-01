@@ -344,3 +344,22 @@ vim.api.nvim_create_autocmd("BufWritePost", {
     end
   end,
 })
+
+-- `caravel lint` finds what luau-lsp cannot know, such as a file that is missing, or a secret that was not opened. It checks the whole
+-- project, as a change in one file can break another. It takes milliseconds, and changes nothing on this machine.
+vim.api.nvim_create_autocmd("BufWritePost", {
+  group = group,
+  pattern = { "*.cvl", "*.tmpl", "Caravel.toml", "secrets.toml" },
+  callback = function(event)
+    if vim.g.caravel_lint == false or vim.fn.executable("caravel") == 0 then
+      return
+    end
+    local file = vim.api.nvim_buf_get_name(event.buf)
+    local project = vim.fs.root(file, "Caravel.toml")
+    if project then
+      require("caravel.lint").run(project, nil, event.buf)
+    elseif file:match("%.cvl$") then
+      require("caravel.lint").run(root(event.buf), file, event.buf)
+    end
+  end,
+})

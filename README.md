@@ -6,6 +6,7 @@ Neovim support for [Caravel](https://caravel-io.github.io/caravel/) manifests (`
 - completion, with a description of each parameter;
 - documentation when you hover over a resource, a parameter, a returned property or a fact;
 - errors for wrong types, values and property names;
+- what `caravel lint` finds in the whole project, each time you save;
 - formatting, with `caravel fmt`;
 - [snippets](#snippets) for common code;
 - an icon for `*.cvl` files, with nvim-web-devicons or mini.icons.
@@ -103,6 +104,9 @@ vim.api.nvim_create_autocmd("LspAttach", {
   character, set `vim.g.caravel_icon`. One that you set for `cvl` in the icon plugin itself stays.
 - `:lua vim.lsp.buf.format()` formats a file as `caravel fmt` does, which needs Caravel 0.9.0. If your configuration formats files when
   you save them, it does this too. A file with a mistake in it stays as it is, and a message says where the mistake is.
+- When you save a file, `caravel lint` runs in the background, and its errors appear at their lines, also in other files of the project. Until
+  the next time you save, they stay where they are. `:lua vim.diagnostic.setqflist()` lists all of them. To turn this off, set
+  `vim.g.caravel_lint = false`.
 - `require` is not followed: no completion for what another file returns.
 
 See `:help caravel`.
@@ -114,10 +118,11 @@ there. The lists of prefixes are written by hand, in both READMEs and in `doc/ca
 
 ```sh
 nvim -l tests/format.lua
+nvim -l tests/lint.lua
 nvim -l tests/snippets.lua
 ```
 
-The second one checks each snippet with `caravel validate`, that the lists are complete, and that the file is the same in
+The last one checks each snippet with `caravel validate`, that the lists are complete, and that the file is the same in
 `../caravel.zed`, if that folder is there.
 
 ## License
